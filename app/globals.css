@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Soft slate instead of pure black/white — easier on the eyes. */
+  --background: #f8fafc; /* slate-50 */
+  --foreground: #0f172a; /* slate-900 */
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Smoother text rendering on WebKit/Chrome. */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
