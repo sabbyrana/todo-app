@@ -1,21 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Task } from "@/lib/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getDueStatus, type DueStatus } from "@/lib/datetime";
 import TodoForm from "./TodoForm";
 import TodoList from "./TodoList";
 
 // Database = snake_case; app = camelCase. Translate ONE row at the
 // boundary so the rest of the UI never thinks about DB naming.
-type TodoRow = { id: string; title: string; is_complete: boolean };
+type TodoRow = {
+  id: string;
+  title: string;
+  is_complete: boolean;
+  due_date: string | null;
+};
 function fromRow(row: TodoRow): Task {
-  return { id: row.id, text: row.title, done: row.is_complete };
+  return {
+    id: row.id,
+    text: row.title,
+    done: row.is_complete,
+    dueDate: row.due_date,
+  };
 }
+
+// Sort order: Overdue → Due today → Upcoming → No due date. Within a bucket
+// we keep the existing array order (already newest-first), which the stable
+// Array.sort preserves.
+const STATUS_ORDER: Record<DueStatus, number> = {
+  overdue: 0,
+  today: 1,
+  upcoming: 2,
+  none: 3,
+};
 
 export default function TodoApp() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // "Now" is a stable piece of state (refreshed once a minute) so sorting and
+  // the overdue/today badges all agree on the same instant, and the useMemo
+  // below doesn't recompute on every render.
+  const [now, setNow] = useState<Date>(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -30,14 +60,24 @@ export default function TodoApp() {
     load();
   }, []);
 
-  async function addTask(text: string) {
+  // Re-sort whenever the list (or `now`) changes.
+  const sortedTasks = useMemo(() => {
+    return [...tasks].sort((a, b) => {
+      const sa = STATUS_ORDER[getDueStatus(a.dueDate, now)];
+      const sb = STATUS_ORDER[getDueStatus(b.dueDate, now)];
+      return sa - sb;
+    });
+  }, [tasks, now]);
+
+  async function addTask(text: string, dueDate: string | null) {
     const supabase = createSupabaseBrowserClient();
     const { data, error } = await supabase
       .from("todos")
-      .insert({ title: text, is_complete: false })
+      .insert({ title: text, is_complete: false, due_date: dueDate })
       .select()
       .single();
-    if (!error && data) setTasks((prev) => [fromRow(data as TodoRow), ...prev]);
+    if (!error && data)
+      setTasks((prev) => [fromRow(data as TodoRow), ...prev]);
   }
 
   async function toggleTask(id: string) {
@@ -60,14 +100,18 @@ export default function TodoApp() {
     if (!error) setTasks((prev) => prev.filter((t) => t.id !== id));
   }
 
-  async function editTask(id: string, text: string) {
+  async function editTask(id: string, text: string, dueDate: string | null) {
     const supabase = createSupabaseBrowserClient();
     const { error } = await supabase
       .from("todos")
-      .update({ title: text })
+      .update({ title: text, due_date: dueDate })
       .eq("id", id);
     if (!error)
-      setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, text } : t)));
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === id ? { ...t, text, dueDate } : t,
+        ),
+      );
   }
 
   // Loading + loaded states both live inside a single white "card".
@@ -84,7 +128,13 @@ export default function TodoApp() {
         <TodoForm onAdd={addTask} />
         {/* A thin divider separates "add" from "list". */}
         <div className="h-px bg-slate-100" />
-        <TodoList tasks={tasks} onToggle={toggleTask} onDelete={deleteTask} onEdit={editTask} />
+        <TodoList
+          tasks={sortedTasks}
+          now={now}
+          onToggle={toggleTask}
+          onDelete={deleteTask}
+          onEdit={editTask}
+        />
       </div>
     </div>
   );

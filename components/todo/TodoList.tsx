@@ -3,12 +3,19 @@ import TodoItem from "./TodoItem";
 
 interface TodoListProps {
   tasks: Task[];
+  now: Date;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (id: string, text: string) => void;
+  onEdit: (id: string, text: string, dueDate: string | null) => void;
 }
 
-export default function TodoList({ tasks, onToggle, onDelete, onEdit }: TodoListProps) {
+export default function TodoList({
+  tasks,
+  now,
+  onToggle,
+  onDelete,
+  onEdit,
+}: TodoListProps) {
   // A dashed, two-line empty state feels intentional rather than broken.
   if (tasks.length === 0) {
     return (
@@ -22,7 +29,14 @@ export default function TodoList({ tasks, onToggle, onDelete, onEdit }: TodoList
   return (
     <ul className="flex flex-col gap-2.5">
       {tasks.map((task) => (
-        <TodoItem key={task.id} task={task} onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />
+        <TodoItem
+          key={task.id}
+          task={task}
+          now={now}
+          onToggle={onToggle}
+          onDelete={onDelete}
+          onEdit={onEdit}
+        />
       ))}
     </ul>
   );

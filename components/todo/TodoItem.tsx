@@ -2,28 +2,78 @@
 
 import { useState } from "react";
 import type { Task } from "@/lib/types";
+import { formatDueDate, getDueStatus } from "@/lib/datetime";
+import DueDatePicker from "./DueDatePicker";
 
 interface TodoItemProps {
   task: Task;
+  now: Date;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (id: string, text: string) => void;
+  onEdit: (id: string, text: string, dueDate: string | null) => void;
 }
 
-export default function TodoItem({ task, onToggle, onDelete, onEdit }: TodoItemProps) {
-  // `isEditing` + `draft` are LOCAL UI state for this row only.
+// Renders the formatted due date plus the right status badge, or nothing
+// when there's no due date. Completed tasks show the date quietly with no
+// badge, since they're no longer actionable.
+function DueDateDisplay({ dueDate, now, done }: { dueDate: string | null; now: Date; done: boolean }) {
+  const formatted = formatDueDate(dueDate);
+  if (!formatted) return null;
+
+  // Completed: a calm, greyed-out date, no status badge.
+  if (done) {
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+        <span>📅 {formatted.date}</span>
+        <span>🕒 {formatted.time}</span>
+      </div>
+    );
+  }
+
+  const status = getDueStatus(dueDate, now);
+  if (status === "overdue") {
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-medium text-rose-600">📅 {formatted.date}</span>
+        <span className="font-medium text-rose-600">🕒 {formatted.time}</span>
+        <span className="rounded-full bg-rose-100 px-2 py-0.5 font-medium text-rose-700">Overdue</span>
+      </div>
+    );
+  }
+  if (status === "today") {
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <span>📅 {formatted.date}</span>
+        <span>🕒 {formatted.time}</span>
+        <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-700">Due today</span>
+      </div>
+    );
+  }
+  // upcoming — normal appearance.
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+      <span>📅 {formatted.date}</span>
+      <span>🕒 {formatted.time}</span>
+    </div>
+  );
+}
+
+export default function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
+  // `isEditing` + `draft` (+ `dueDate`) are LOCAL UI state for this row only.
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(task.text);
+  const [dueDate, setDueDate] = useState<string | null>(task.dueDate);
 
   function handleSave() {
     const trimmed = draft.trim();
     if (!trimmed) return;
-    onEdit(task.id, trimmed);
+    onEdit(task.id, trimmed, dueDate);
     setIsEditing(false);
   }
 
   function handleCancel() {
     setDraft(task.text);
+    setDueDate(task.dueDate);
     setIsEditing(false);
   }
 
@@ -31,7 +81,7 @@ export default function TodoItem({ task, onToggle, onDelete, onEdit }: TodoItemP
   if (isEditing) {
     return (
       <li className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2">
           <input
             autoFocus
             value={draft}
@@ -42,6 +92,7 @@ export default function TodoItem({ task, onToggle, onDelete, onEdit }: TodoItemP
             }}
             className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
           />
+          <DueDatePicker value={dueDate} onChange={setDueDate} idPrefix={`edit-${task.id}`} />
           {/* Full-width buttons on mobile, auto-width from `sm:` up. */}
           <div className="flex gap-2">
             <button
@@ -81,9 +132,13 @@ export default function TodoItem({ task, onToggle, onDelete, onEdit }: TodoItemP
         </svg>
       </button>
 
-      <span className={`flex-1 break-words text-sm ${task.done ? "text-slate-400 line-through" : "text-slate-800"}`}>
-        {task.text}
-      </span>
+      {/* Text + due date stack on the left; actions sit on the right. */}
+      <div className="min-w-0 flex-1">
+        <span className={`break-words text-sm ${task.done ? "text-slate-400 line-through" : "text-slate-800"}`}>
+          {task.text}
+        </span>
+        <DueDateDisplay dueDate={task.dueDate} now={now} done={task.done} />
+      </div>
 
       {/* Actions: neutral Edit, destructive (rose) Delete. */}
       <div className="flex flex-none items-center gap-1">
