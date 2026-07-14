@@ -1,16 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import type { Task } from "@/lib/types";
+import type { Task, Priority } from "@/lib/types";
+import { PRIORITY_BADGE } from "@/lib/types";
 import { formatDueDate, getDueStatus } from "@/lib/datetime";
 import DueDatePicker from "./DueDatePicker";
+import PriorityPicker from "./PriorityPicker";
 
 interface TodoItemProps {
   task: Task;
   now: Date;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (id: string, text: string, dueDate: string | null) => void;
+  onEdit: (id: string, text: string, dueDate: string | null, priority: Priority) => void;
+}
+
+// The small colored badge shown next to each task's text. Color-coded to
+// match the 🔴 / 🟡 / 🟢 emoji so urgency reads at a glance.
+const PRIORITY_STYLES: Record<Priority, string> = {
+  High: "bg-rose-100 text-rose-700",
+  Medium: "bg-amber-100 text-amber-700",
+  Low: "bg-emerald-100 text-emerald-700",
+};
+
+function PriorityBadge({ priority }: { priority: Priority }) {
+  return (
+    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[priority]}`}>
+      {PRIORITY_BADGE[priority]}
+    </span>
+  );
 }
 
 // Renders the formatted due date plus the right status badge, or nothing
@@ -62,21 +80,24 @@ export default function TodoItem({ task, now, onToggle, onDelete, onEdit }: Todo
   // The "added on" timestamp for this task (the DB always sets created_at).
   const created = formatDueDate(task.createdAt);
 
-  // `isEditing` + `draft` (+ `dueDate`) are LOCAL UI state for this row only.
+  // `isEditing` + `draft` (+ `dueDate` + `priority`) are LOCAL UI state for
+  // this row only.
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(task.text);
   const [dueDate, setDueDate] = useState<string | null>(task.dueDate);
+  const [priority, setPriority] = useState<Priority>(task.priority);
 
   function handleSave() {
     const trimmed = draft.trim();
     if (!trimmed) return;
-    onEdit(task.id, trimmed, dueDate);
+    onEdit(task.id, trimmed, dueDate, priority);
     setIsEditing(false);
   }
 
   function handleCancel() {
     setDraft(task.text);
     setDueDate(task.dueDate);
+    setPriority(task.priority);
     setIsEditing(false);
   }
 
@@ -96,6 +117,7 @@ export default function TodoItem({ task, now, onToggle, onDelete, onEdit }: Todo
             className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
           />
           <DueDatePicker value={dueDate} onChange={setDueDate} idPrefix={`edit-${task.id}`} />
+          <PriorityPicker value={priority} onChange={setPriority} idPrefix={`edit-${task.id}`} />
           {/* Full-width buttons on mobile, auto-width from `sm:` up. */}
           <div className="flex gap-2">
             <button
@@ -140,6 +162,7 @@ export default function TodoItem({ task, now, onToggle, onDelete, onEdit }: Todo
         <span className={`break-words text-sm ${task.done ? "text-slate-400 line-through" : "text-slate-800"}`}>
           {task.text}
         </span>
+        <PriorityBadge priority={task.priority} />
         <DueDateDisplay dueDate={task.dueDate} now={now} done={task.done} />
         {created && (
           <div className="mt-0.5 text-[11px] text-slate-400">Added {created.date} · {created.time}</div>

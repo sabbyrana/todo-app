@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Task } from "@/lib/types";
+import type { Task, Priority } from "@/lib/types";
+import { PRIORITY_ORDER } from "@/lib/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getDueStatus, type DueStatus } from "@/lib/datetime";
 import TodoForm from "./TodoForm";
@@ -14,6 +15,7 @@ type TodoRow = {
   title: string;
   is_complete: boolean;
   due_date: string | null;
+  priority: string;
   created_at: string;
 };
 function fromRow(row: TodoRow): Task {
@@ -22,6 +24,7 @@ function fromRow(row: TodoRow): Task {
     text: row.title,
     done: row.is_complete,
     dueDate: row.due_date,
+    priority: row.priority as Priority,
     createdAt: row.created_at,
   };
 }
@@ -62,20 +65,25 @@ export default function TodoApp() {
     load();
   }, []);
 
-  // Re-sort whenever the list (or `now`) changes.
+  // Re-sort whenever the list (or `now`) changes. Priority is the PRIMARY
+  // key (High → Medium → Low); within the same priority we keep the existing
+  // due-date ordering so newly added urgency still wins when priorities tie.
   const sortedTasks = useMemo(() => {
     return [...tasks].sort((a, b) => {
+      const pa = PRIORITY_ORDER[a.priority];
+      const pb = PRIORITY_ORDER[b.priority];
+      if (pa !== pb) return pa - pb;
       const sa = STATUS_ORDER[getDueStatus(a.dueDate, now)];
       const sb = STATUS_ORDER[getDueStatus(b.dueDate, now)];
       return sa - sb;
     });
   }, [tasks, now]);
 
-  async function addTask(text: string, dueDate: string | null) {
+  async function addTask(text: string, dueDate: string | null, priority: Priority) {
     const supabase = createSupabaseBrowserClient();
     const { data, error } = await supabase
       .from("todos")
-      .insert({ title: text, is_complete: false, due_date: dueDate })
+      .insert({ title: text, is_complete: false, due_date: dueDate, priority })
       .select()
       .single();
     if (!error && data)
@@ -102,16 +110,16 @@ export default function TodoApp() {
     if (!error) setTasks((prev) => prev.filter((t) => t.id !== id));
   }
 
-  async function editTask(id: string, text: string, dueDate: string | null) {
+  async function editTask(id: string, text: string, dueDate: string | null, priority: Priority) {
     const supabase = createSupabaseBrowserClient();
     const { error } = await supabase
       .from("todos")
-      .update({ title: text, due_date: dueDate })
+      .update({ title: text, due_date: dueDate, priority })
       .eq("id", id);
     if (!error)
       setTasks((prev) =>
         prev.map((t) =>
-          t.id === id ? { ...t, text, dueDate } : t,
+          t.id === id ? { ...t, text, dueDate, priority } : t,
         ),
       );
   }

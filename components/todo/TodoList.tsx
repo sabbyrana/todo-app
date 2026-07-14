@@ -1,4 +1,4 @@
-import type { Task } from "@/lib/types";
+import type { Task, Priority } from "@/lib/types";
 import TodoItem from "./TodoItem";
 
 interface TodoListProps {
@@ -6,7 +6,7 @@ interface TodoListProps {
   now: Date;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (id: string, text: string, dueDate: string | null) => void;
+  onEdit: (id: string, text: string, dueDate: string | null, priority: Priority) => void;
 }
 
 export default function TodoList({
