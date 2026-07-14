@@ -14,6 +14,7 @@ type TodoRow = {
   title: string;
   is_complete: boolean;
   due_date: string | null;
+  created_at: string;
 };
 function fromRow(row: TodoRow): Task {
   return {
@@ -21,6 +22,7 @@ function fromRow(row: TodoRow): Task {
     text: row.title,
     done: row.is_complete,
     dueDate: row.due_date,
+    createdAt: row.created_at,
   };
 }
 

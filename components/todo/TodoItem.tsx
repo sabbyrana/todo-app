@@ -59,6 +59,9 @@ function DueDateDisplay({ dueDate, now, done }: { dueDate: string | null; now: D
 }
 
 export default function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
+  // The "added on" timestamp for this task (the DB always sets created_at).
+  const created = formatDueDate(task.createdAt);
+
   // `isEditing` + `draft` (+ `dueDate`) are LOCAL UI state for this row only.
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(task.text);
@@ -138,6 +141,9 @@ export default function TodoItem({ task, now, onToggle, onDelete, onEdit }: Todo
           {task.text}
         </span>
         <DueDateDisplay dueDate={task.dueDate} now={now} done={task.done} />
+        {created && (
+          <div className="mt-0.5 text-[11px] text-slate-400">Added {created.date} · {created.time}</div>
+        )}
       </div>
 
       {/* Actions: neutral Edit, destructive (rose) Delete. */}
