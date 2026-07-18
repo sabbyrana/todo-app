@@ -2,6 +2,8 @@
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import Button from "@/components/ui/Button";
+import { LogoutIcon } from "@/components/ui/icons";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -14,11 +16,14 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
+    <Button
+      variant="secondary"
+      size="sm"
       onClick={handleLogout}
-      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+      aria-label="Log out"
+      iconLeft={<LogoutIcon className="h-4 w-4" />}
     >
-      Logout
-    </button>
+      <span className="hidden sm:inline">Log out</span>
+    </Button>
   );
 }

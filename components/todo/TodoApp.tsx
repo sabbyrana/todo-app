@@ -127,17 +127,24 @@ export default function TodoApp() {
   // Loading + loaded states both live inside a single white "card".
   if (loading)
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400 shadow-sm">
-        Loading your tasks…
+      <div className="flex flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface p-16 shadow-sm">
+        <span className="flex h-9 w-9 items-center justify-center text-ink-300">
+          <svg viewBox="0 0 24 24" className="h-7 w-7 animate-spin" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
+        </span>
+        <p className="text-sm text-ink-400">Loading your tasks…</p>
       </div>
     );
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex flex-col gap-5">
+    // The whole workspace lives in one calm, rounded card. Generous padding
+    // (40px on desktop) gives the form and list room to breathe.
+    <div className="rounded-card border border-line bg-surface p-5 shadow-sm sm:p-7 lg:p-10">
+      <div className="flex flex-col gap-6">
         <TodoForm onAdd={addTask} />
         {/* A thin divider separates "add" from "list". */}
-        <div className="h-px bg-slate-100" />
+        <div className="h-px bg-line" />
         <TodoList
           tasks={sortedTasks}
           now={now}

@@ -10,14 +10,6 @@ export type Priority = "High" | "Medium" | "Low";
 
 export const PRIORITY_OPTIONS: Priority[] = ["High", "Medium", "Low"];
 
-// The colored badge shown for each level (emoji + label). Shared by the form
-// dropdown and the task list so they always read identically.
-export const PRIORITY_BADGE: Record<Priority, string> = {
-  High: "🔴 High",
-  Medium: "🟡 Medium",
-  Low: "🟢 Low",
-};
-
 // Sort weight: lower number = shown first. Drives the list ordering so tasks
 // appear High → Medium → Low.
 export const PRIORITY_ORDER: Record<Priority, number> = {

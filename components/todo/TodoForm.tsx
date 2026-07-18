@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Priority } from "@/lib/types";
-import DueDatePicker from "./DueDatePicker";
+import { combineDateTime, splitDateTime } from "@/lib/datetime";
+import TextField from "@/components/ui/TextField";
+import Button from "@/components/ui/Button";
 import PriorityPicker from "./PriorityPicker";
+import { CalendarIcon, ClockIcon, XIcon, ListTodoIcon, PlusIcon } from "@/components/ui/icons";
 
 // TodoForm owns the text being typed, the optional due date, AND the priority.
 // It reports submissions up to TodoApp via `onAdd`.
+
+// Shared field chrome for date/time (56px, icon trigger, clear button). Hoisted
+// to module scope so it isn't re-allocated on every keystroke/render.
+const dtField =
+  "h-14 w-full rounded-field border border-line bg-surface pl-11 pr-10 text-[15px] text-ink outline-none transition duration-200 hover:border-ink-300 focus:border-focus focus:shadow-glow native-picker-clean";
+
 export default function TodoForm({
   onAdd,
 }: {
@@ -16,35 +25,125 @@ export default function TodoForm({
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [priority, setPriority] = useState<Priority>("Medium");
 
+  // Mirror `dueDate` into separate date/time strings for the two native
+  // inputs, and write back via combineDateTime — single source of truth.
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  function syncFrom(iso: string | null) {
+    setDueDate(iso);
+    const s = splitDateTime(iso);
+    setDate(s.date);
+    setTime(s.time);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = text.trim();
     if (!trimmed) return; // text is required; due date is optional
     onAdd(trimmed, dueDate, priority);
     setText("");
-    setDueDate(null);
+    syncFrom(null);
     setPriority("Medium");
   }
 
+  function pick(ref: React.RefObject<HTMLInputElement | null>) {
+    try {
+      ref.current?.showPicker();
+    } catch {
+      /* showPicker unsupported — field stays manually editable */
+    }
+  }
+
+  const dateRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLInputElement>(null);
+
+  function handleDate(next: string) {
+    setDate(next);
+    syncFrom(combineDateTime(next, next ? time : ""));
+  }
+  function handleTime(next: string) {
+    setTime(next);
+    syncFrom(combineDateTime(date, next));
+  }
+
   return (
-    // flex-col on mobile, side-by-side from `sm:` up — that's the core
-    // responsive rule.
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <input
-        type="text"
+    // Mobile: 1 column (stacked). Tablet (sm): 2 columns. Desktop (lg): one
+    // row — Task 40% / Date 18% / Time 18% / Priority 16% / Button auto.
+    <form
+      onSubmit={handleSubmit}
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center"
+    >
+      <TextField
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="What needs to be done?"
-        className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+        aria-label="Task description"
+        iconLeft={<ListTodoIcon className="h-[18px] w-[18px]" />}
+        className="h-14 min-w-0 sm:col-span-2 lg:col-span-1"
       />
-      <DueDatePicker value={dueDate} onChange={setDueDate} idPrefix="new" />
+
+      {/* Date */}
+      <div className="relative flex min-w-0 items-center">
+        <button
+          type="button"
+          onClick={() => pick(dateRef)}
+          aria-label="Pick due date"
+          className="absolute left-3.5 flex text-ink-300 transition hover:text-ink-500"
+        >
+          <CalendarIcon className="h-[18px] w-[18px]" />
+        </button>
+        <input
+          ref={dateRef}
+          type="date"
+          value={date}
+          onChange={(e) => handleDate(e.target.value)}
+          aria-label="Due date"
+          className={dtField}
+        />
+        {date && (
+          <button
+            type="button"
+            onClick={() => handleDate("")}
+            aria-label="Clear due date"
+            className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-ink-300 transition hover:bg-muted hover:text-ink-600"
+          >
+            <XIcon className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Time */}
+      <div className="relative flex min-w-0 items-center">
+        <button
+          type="button"
+          onClick={() => pick(timeRef)}
+          disabled={!date}
+          aria-label="Pick due time"
+          className="absolute left-3.5 flex text-ink-300 transition hover:text-ink-500 disabled:opacity-40"
+        >
+          <ClockIcon className="h-[18px] w-[18px]" />
+        </button>
+        <input
+          ref={timeRef}
+          type="time"
+          value={time}
+          disabled={!date}
+          onChange={(e) => handleTime(e.target.value)}
+          aria-label="Due time"
+          className={`${dtField} disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-300`}
+        />
+      </div>
+
       <PriorityPicker value={priority} onChange={setPriority} idPrefix="new" />
-      <button
+
+      <Button
         type="submit"
-        className="rounded-xl bg-slate-900 px-5 py-2.5 font-medium text-white shadow-sm transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/20 sm:flex-none"
+        size="xl"
+        iconLeft={<PlusIcon className="h-5 w-5" />}
+        className="w-full lg:col-span-1 lg:w-auto"
       >
         Add Task
-      </button>
+      </Button>
     </form>
   );
 }

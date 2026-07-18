@@ -2,16 +2,198 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Semantic color tokens. Every value is an `R G B` channel triple so Tailwind
+  opacity modifiers work (`bg-surface/70`) and so the entire theme flips with a
+  single `.dark` class on <html>. Light is the default; `.dark` overrides it.
+*/
 :root {
-  /* Soft slate instead of pure black/white — easier on the eyes. */
-  --background: #f8fafc; /* slate-50 */
-  --foreground: #0f172a; /* slate-900 */
+  /* Surfaces */
+  --c-canvas: 248 250 252; /* #F8FAFC — app background */
+  --c-surface: 255 255 255; /* #FFFFFF — cards / inputs */
+  --c-line: 226 232 240; /* #E2E8F0 — borders */
+  --c-muted: 241 245 249; /* #F1F5F9 — hover / subtle wells */
+
+  /* Ink (text) */
+  --c-ink: 17 24 39; /* #111827 — primary */
+  --c-ink-600: 51 65 85; /* #334155 */
+  --c-ink-500: 71 85 105; /* #475569 */
+  --c-ink-400: 100 116 139; /* #64748B — secondary */
+  --c-ink-300: 148 163 184; /* #94A3B8 — tertiary / decorative */
+
+  /* Accents */
+  --c-danger: 239 68 68; /* #EF4444 */
+  --c-success: 34 197 94; /* #22C55E */
+  --c-warning: 245 158 11; /* #F59E0B */
+  --c-low: 34 197 94; /* priority dot */
+  --c-medium: 245 158 11; /* priority dot */
+  --c-high: 239 68 68; /* priority dot */
+  --c-focus: 59 130 246; /* #3B82F6 — soft blue glow */
+
+  /* Solid action chip (inverts in dark) */
+  --c-primary: 17 24 39; /* dark chip in light mode */
+  --c-on-primary: 255 255 255; /* white text on the chip */
+
+  /* Status tints: soft bg + strong text */
+  --c-danger-soft: 254 242 242; /* red-50 */
+  --c-danger-strong: 220 38 38; /* red-600 */
+  --c-warning-soft: 255 251 235; /* amber-50 */
+  --c-warning-strong: 180 83 9; /* amber-700 */
+  --c-success-soft: 236 253 245; /* emerald-50 */
+  --c-success-strong: 5 150 105; /* emerald-600 */
+
+  color-scheme: light;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  /* Smoother text rendering on WebKit/Chrome. */
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+.dark {
+  /* Surfaces — a deep, calm navy-black instead of pure black. */
+  --c-canvas: 10 14 23; /* #0A0E17 — app background */
+  --c-surface: 19 24 38; /* #131826 — cards / inputs */
+  --c-line: 35 42 60; /* #232A3C — borders */
+  --c-muted: 28 36 54; /* #1C2436 — hover / subtle wells */
+
+  /* Ink — near-white that stays comfortable on the dark canvas. */
+  --c-ink: 233 237 245; /* #E9EDF5 — primary */
+  --c-ink-600: 197 205 219; /* #C5CDDB */
+  --c-ink-500: 154 163 181; /* #9AA3B5 */
+  --c-ink-400: 124 134 154; /* #7C869A — secondary */
+  --c-ink-300: 90 100 122; /* #5A647A — tertiary / decorative */
+
+  /* Accents — lifted so they read on the dark surface. */
+  --c-danger: 248 113 113; /* #F87171 */
+  --c-success: 74 222 128; /* #4ADE80 */
+  --c-warning: 251 191 36; /* #FBBF24 */
+  --c-low: 74 222 128;
+  --c-medium: 251 191 36;
+  --c-high: 248 113 113;
+  --c-focus: 96 165 250; /* #60A5FA */
+
+  /* Solid action chip inverts to a light chip with dark text. */
+  --c-primary: 255 255 255; /* light chip in dark mode */
+  --c-on-primary: 15 20 30; /* #0F141E — dark text on the chip */
+
+  /* Status tints — deeper, muted backgrounds with brighter text. */
+  --c-danger-soft: 67 24 28; /* subtle red well */
+  --c-danger-strong: 248 113 113; /* #F87171 */
+  --c-warning-soft: 64 47 18; /* subtle amber well */
+  --c-warning-strong: 251 191 36; /* #FBBF24 */
+  --c-success-soft: 18 48 37; /* subtle emerald well */
+  --c-success-strong: 74 222 128; /* #4ADE80 */
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--c-canvas);
+    color: var(--c-ink);
+    /* Smoother text rendering on WebKit/Chrome. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Crisp, consistent focus for keyboard users across the whole app.
+     Doesn't reshape the element — just reinforces keyboard focus with a soft
+     blue glow on buttons/links/inputs. */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(var(--c-focus) / 0.45);
+  }
+
+  ::selection {
+    background: rgb(var(--c-focus) / 0.2);
+  }
+
+  /* Tame the native date/time pickers so they match the design. The actual
+     `color-scheme` is inherited from :root / .dark above, so the calendar
+     popup flips with the theme automatically. */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.15s ease;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 0.8;
+  }
+}
+
+@layer utilities {
+  /* Thin, soft scrollbar that matches the theme. */
+  .scroll-soft {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .scroll-soft::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scroll-soft::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .scroll-soft::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+    background-clip: padding-box;
+  }
+  .dark .scroll-soft {
+    scrollbar-color: #2a3346 transparent;
+  }
+  .dark .scroll-soft::-webkit-scrollbar-thumb {
+    background: #2a3346;
+    background-clip: padding-box;
+  }
+  .dark .scroll-soft::-webkit-scrollbar-thumb:hover {
+    background: #3a455c;
+    background-clip: padding-box;
+  }
+
+  /* Hide scrollbars entirely (e.g. horizontal icon rows). */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Custom date/time fields: hide the browser's native indicator so our own
+     icon can trigger `showPicker()` instead. */
+  .native-picker-clean::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  .native-picker-clean::-moz-calendar-picker-indicator {
+    display: none;
+  }
+
+  /* Subtle gradient mesh used behind the hero / auth card. */
+  .hero-gradient {
+    background:
+      radial-gradient(60% 80% at 20% 0%, rgba(59, 130, 246, 0.10) 0%, transparent 60%),
+      radial-gradient(50% 70% at 90% 10%, rgba(168, 85, 247, 0.10) 0%, transparent 55%),
+      radial-gradient(60% 90% at 60% 100%, rgba(34, 197, 94, 0.07) 0%, transparent 60%);
+  }
+}
+
+/* Respect users who prefer reduced motion: kill CSS transitions/animations.
+   JS-driven Framer Motion animations are tamed separately via <MotionConfig
+   reducedMotion="user"> in the layout. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

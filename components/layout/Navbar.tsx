@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import Logo from "@/components/ui/Logo";
+import Avatar from "@/components/ui/Avatar";
 import LogoutButton from "@/components/auth/LogoutButton";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
-// Navbar is a CLIENT component: it reads the current session in the
-// browser and shows either a "Login" link or the user's email + Logout.
+// Navbar is a CLIENT component: it reads the current session in the browser
+// and shows either a "Log in" link or the user's avatar + email + actions.
 export default function Navbar() {
   const [email, setEmail] = useState<string | null>(null);
 
@@ -18,35 +21,50 @@ export default function Navbar() {
   }, []);
 
   return (
-    // sticky + frosted glass (bg-white/80 + backdrop-blur) is the modern
-    // "navbar stays put and subtly blurs content behind it" look.
-    <nav className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900">
-          {/* Brand mark: a small accent chip gives the app identity. */}
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-sm text-white">
-            ✓
-          </span>
-          My To-Do App
+    // Sticky + frosted glass; 72px tall; subtle bottom border. The blur layer
+    // sits above content (z-50) so it stays legible as tasks scroll under it.
+    // `bg-surface/70` flips automatically between light and dark themes.
+    <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-[72px] max-w-container items-center justify-between px-5 sm:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-xl outline-none transition-opacity hover:opacity-80"
+        >
+          <Logo size={36} />
+          <span className="text-[17px] font-extrabold tracking-tight text-ink">Tasks</span>
         </Link>
 
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2 sm:gap-3">
           {email ? (
             <>
-              {/* Hide the email on very small screens to avoid crowding. */}
-              <span className="hidden text-slate-500 sm:inline">{email}</span>
+              {/* Desktop: avatar + email together. */}
+              <div className="hidden items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-3.5 shadow-sm sm:flex">
+                <Avatar email={email} size={32} />
+                <span className="max-w-[200px] truncate text-sm font-medium text-ink-500">
+                  {email}
+                </span>
+              </div>
+              {/* Mobile: avatar only (email is hidden to save space). */}
+              <div className="sm:hidden">
+                <Avatar email={email} size={34} />
+              </div>
+
+              {/* Theme switcher — respects system preference on first visit and
+                  persists the user's choice afterwards. */}
+              <ThemeToggle />
+
               <LogoutButton />
             </>
           ) : (
             <Link
               href="/login"
-              className="rounded-lg px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100"
+              className="flex h-11 items-center rounded-field border border-line bg-surface px-4 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-muted outline-none"
             >
-              Login
+              Log in
             </Link>
           )}
         </div>
       </div>
-    </nav>
+    </header>
   );
 }

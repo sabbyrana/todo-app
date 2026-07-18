@@ -1,5 +1,10 @@
+"use client";
+
+import { AnimatePresence } from "framer-motion";
 import type { Task, Priority } from "@/lib/types";
 import TodoItem from "./TodoItem";
+import EmptyState from "@/components/ui/EmptyState";
+import { ArrowRightIcon } from "@/components/ui/icons";
 
 interface TodoListProps {
   tasks: Task[];
@@ -16,28 +21,36 @@ export default function TodoList({
   onDelete,
   onEdit,
 }: TodoListProps) {
-  // A dashed, two-line empty state feels intentional rather than broken.
+  // A premium empty state feels intentional rather than broken.
   if (tasks.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/50 px-6 py-10 text-center">
-        <p className="text-sm font-medium text-slate-500">No tasks yet</p>
-        <p className="mt-1 text-sm text-slate-400">Add your first task above to get started.</p>
-      </div>
+      <EmptyState
+        title="No tasks yet"
+        subtitle="Create your first task to start organizing your day."
+      >
+        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink-400 shadow-sm">
+          <ArrowRightIcon className="h-5 w-5" />
+        </span>
+      </EmptyState>
     );
   }
 
   return (
-    <ul className="flex flex-col gap-2.5">
-      {tasks.map((task) => (
-        <TodoItem
-          key={task.id}
-          task={task}
-          now={now}
-          onToggle={onToggle}
-          onDelete={onDelete}
-          onEdit={onEdit}
-        />
-      ))}
+    // 20px rhythm between cards. AnimatePresence drives enter/exit so
+    // adding or completing a task animates smoothly.
+    <ul className="flex flex-col gap-5">
+      <AnimatePresence initial={false}>
+        {tasks.map((task) => (
+          <TodoItem
+            key={task.id}
+            task={task}
+            now={now}
+            onToggle={onToggle}
+            onDelete={onDelete}
+            onEdit={onEdit}
+          />
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }
