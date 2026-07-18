@@ -5,8 +5,10 @@ import type { Task, Priority } from "@/lib/types";
 import { PRIORITY_ORDER } from "@/lib/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getDueStatus, type DueStatus } from "@/lib/datetime";
+import { computeTaskStats } from "@/lib/tasks-stats";
 import TodoForm from "./TodoForm";
 import TodoList from "./TodoList";
+import { Dashboard } from "./dashboard/Dashboard";
 
 // Database = snake_case; app = camelCase. Translate ONE row at the
 // boundary so the rest of the UI never thinks about DB naming.
@@ -79,6 +81,11 @@ export default function TodoApp() {
     });
   }, [tasks, now]);
 
+  // Dashboard metrics are pure derived state — recomputed only when the task
+  // list or "now" changes, never stored. Declared before the loading early
+  // return so it obeys the rules of hooks.
+  const stats = useMemo(() => computeTaskStats(tasks, now), [tasks, now]);
+
   async function addTask(text: string, dueDate: string | null, priority: Priority) {
     const supabase = createSupabaseBrowserClient();
     const { data, error } = await supabase
@@ -138,20 +145,28 @@ export default function TodoApp() {
     );
 
   return (
-    // The whole workspace lives in one calm, rounded card. Generous padding
-    // (40px on desktop) gives the form and list room to breathe.
-    <div className="rounded-card border border-line bg-surface p-5 shadow-sm sm:p-7 lg:p-10">
-      <div className="flex flex-col gap-6">
-        <TodoForm onAdd={addTask} />
-        {/* A thin divider separates "add" from "list". */}
-        <div className="h-px bg-line" />
-        <TodoList
-          tasks={sortedTasks}
-          now={now}
-          onToggle={toggleTask}
-          onDelete={deleteTask}
-          onEdit={editTask}
-        />
+    // Vertical flow: dashboard (summary + progress) sits directly under the
+    // hero and above the task workspace. Each is its own section so the stat
+    // cards read like a premium overview, then the form + list live together
+    // in the familiar white card.
+    <div className="flex flex-col gap-6">
+      <Dashboard stats={stats} />
+
+      {/* The whole workspace lives in one calm, rounded card. Generous padding
+         (40px on desktop) gives the form and list room to breathe. */}
+      <div className="rounded-card border border-line bg-surface p-5 shadow-sm sm:p-7 lg:p-10">
+        <div className="flex flex-col gap-6">
+          <TodoForm onAdd={addTask} />
+          {/* A thin divider separates "add" from "list". */}
+          <div className="h-px bg-line" />
+          <TodoList
+            tasks={sortedTasks}
+            now={now}
+            onToggle={toggleTask}
+            onDelete={deleteTask}
+            onEdit={editTask}
+          />
+        </div>
       </div>
     </div>
   );
