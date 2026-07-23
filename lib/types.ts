@@ -24,5 +24,6 @@ export interface Task {
   done: boolean; // completed or not (we'll use this later)
   dueDate: string | null; // ISO timestamp (timestamptz) or null when unset
   priority: Priority; // High | Medium | Low (defaults to Medium)
+  tags: string[]; // category tags (e.g. ["work", "urgent"])
   createdAt: string; // ISO timestamp (timestamptz) of when the task was added
 }

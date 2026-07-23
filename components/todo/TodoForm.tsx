@@ -6,6 +6,7 @@ import { combineDateTime, splitDateTime } from "@/lib/datetime";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import PriorityPicker from "./PriorityPicker";
+import TagPicker from "./TagPicker";
 import { CalendarIcon, ClockIcon, XIcon, ListTodoIcon, PlusIcon } from "@/components/ui/icons";
 
 // TodoForm owns the text being typed, the optional due date, AND the priority.
@@ -19,11 +20,12 @@ const dtField =
 export default function TodoForm({
   onAdd,
 }: {
-  onAdd: (text: string, dueDate: string | null, priority: Priority) => void;
+  onAdd: (text: string, dueDate: string | null, priority: Priority, tags: string[]) => void;
 }) {
   const [text, setText] = useState("");
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [priority, setPriority] = useState<Priority>("Medium");
+  const [tags, setTags] = useState<string[]>([]);
 
   // Mirror `dueDate` into separate date/time strings for the two native
   // inputs, and write back via combineDateTime — single source of truth.
@@ -40,10 +42,11 @@ export default function TodoForm({
     e.preventDefault();
     const trimmed = text.trim();
     if (!trimmed) return; // text is required; due date is optional
-    onAdd(trimmed, dueDate, priority);
+    onAdd(trimmed, dueDate, priority, tags);
     setText("");
     syncFrom(null);
     setPriority("Medium");
+    setTags([]);
   }
 
   function pick(ref: React.RefObject<HTMLInputElement | null>) {
@@ -71,7 +74,7 @@ export default function TodoForm({
     // row — Task 40% / Date 18% / Time 18% / Priority 16% / Button auto.
     <form
       onSubmit={handleSubmit}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_auto] lg:items-center"
     >
       <TextField
         value={text}
@@ -135,6 +138,11 @@ export default function TodoForm({
       </div>
 
       <PriorityPicker value={priority} onChange={setPriority} idPrefix="new" />
+
+      {/* Tags */}
+      <div className="sm:col-span-2 lg:col-span-1">
+        <TagPicker value={tags} onChange={setTags} idPrefix="new" />
+      </div>
 
       <Button
         type="submit"

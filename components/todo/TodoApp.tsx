@@ -18,6 +18,7 @@ type TodoRow = {
   is_complete: boolean;
   due_date: string | null;
   priority: string;
+  tags: string[];
   created_at: string;
 };
 function fromRow(row: TodoRow): Task {
@@ -27,6 +28,7 @@ function fromRow(row: TodoRow): Task {
     done: row.is_complete,
     dueDate: row.due_date,
     priority: row.priority as Priority,
+    tags: row.tags ?? [],
     createdAt: row.created_at,
   };
 }
@@ -86,11 +88,11 @@ export default function TodoApp() {
   // return so it obeys the rules of hooks.
   const stats = useMemo(() => computeTaskStats(tasks, now), [tasks, now]);
 
-  async function addTask(text: string, dueDate: string | null, priority: Priority) {
+  async function addTask(text: string, dueDate: string | null, priority: Priority, tags: string[]) {
     const supabase = createSupabaseBrowserClient();
     const { data, error } = await supabase
       .from("todos")
-      .insert({ title: text, is_complete: false, due_date: dueDate, priority })
+      .insert({ title: text, is_complete: false, due_date: dueDate, priority, tags })
       .select()
       .single();
     if (!error && data)
@@ -117,16 +119,16 @@ export default function TodoApp() {
     if (!error) setTasks((prev) => prev.filter((t) => t.id !== id));
   }
 
-  async function editTask(id: string, text: string, dueDate: string | null, priority: Priority) {
+  async function editTask(id: string, text: string, dueDate: string | null, priority: Priority, tags: string[]) {
     const supabase = createSupabaseBrowserClient();
     const { error } = await supabase
       .from("todos")
-      .update({ title: text, due_date: dueDate, priority })
+      .update({ title: text, due_date: dueDate, priority, tags })
       .eq("id", id);
     if (!error)
       setTasks((prev) =>
         prev.map((t) =>
-          t.id === id ? { ...t, text, dueDate, priority } : t,
+          t.id === id ? { ...t, text, dueDate, priority, tags } : t,
         ),
       );
   }

@@ -20,6 +20,35 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
   );
 }
 
+// --- Tag badges ---
+// Soft, pastel pills. Color is assigned deterministically from the tag name so
+// the same tag always renders the same color across the list. Palette reuses the
+// design-system accent tints (focus/success/warning/danger) plus a neutral gray.
+const TAG_COLORS = [
+  { bg: "bg-focus/10", text: "text-focus" },
+  { bg: "bg-success-soft", text: "text-success-strong" },
+  { bg: "bg-warning-soft", text: "text-warning-strong" },
+  { bg: "bg-danger-soft", text: "text-danger-strong" },
+  { bg: "bg-muted", text: "text-ink-500" },
+] as const;
+
+function tagColor(tag: string): (typeof TAG_COLORS)[number] {
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) hash = (hash * 31 + tag.charCodeAt(i)) | 0;
+  return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length];
+}
+
+export function TagBadge({ tag }: { tag: string }) {
+  const c = tagColor(tag);
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${c.bg} ${c.text}`}
+    >
+      {tag}
+    </span>
+  );
+}
+
 // Due-date status chip. Overdue reads as urgent (red); due-today as a nudge
 // (amber). Both are softer than the priority pills to avoid competing.
 export function StatusBadge({ status }: { status: "overdue" | "today" }) {

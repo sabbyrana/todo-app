@@ -11,7 +11,7 @@ interface TodoListProps {
   now: Date;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (id: string, text: string, dueDate: string | null, priority: Priority) => void;
+  onEdit: (id: string, text: string, dueDate: string | null, priority: Priority, tags: string[]) => void;
 }
 
 export default function TodoList({

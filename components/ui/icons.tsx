@@ -136,6 +136,15 @@ export function ListTodoIcon(props: IconProps) {
   );
 }
 
+export function TagIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M10.586 1.004c-.33-.004-.657.132-.894.37l-4.5 4.5A1.46 1.46 0 0 0 4.5 7.272v7.228a1.5 1.5 0 0 0 .41 1.03l5.5 5.5a1.5 1.5 0 0 0 2.12 0l7.5-7.5a1.5 1.5 0 0 0 0-2.12l-7.5-7.5a1.5 1.5 0 0 0-1.03-.41z" />
+      <path d="M10 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+    </Base>
+  );
+}
+
 export function SpinnerIcon(props: IconProps) {
   return (
     <Base {...props}>

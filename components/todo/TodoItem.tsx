@@ -7,9 +7,10 @@ import { formatDueDate, getDueStatus } from "@/lib/datetime";
 import Checkbox from "@/components/ui/Checkbox";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
+import { PriorityBadge, StatusBadge, TagBadge } from "@/components/ui/Badge";
 import DueDatePicker from "./DueDatePicker";
 import PriorityPicker from "./PriorityPicker";
+import TagPicker from "./TagPicker";
 import {
   CalendarIcon,
   ClockIcon,
@@ -22,7 +23,7 @@ interface TodoItemProps {
   now: Date;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (id: string, text: string, dueDate: string | null, priority: Priority) => void;
+  onEdit: (id: string, text: string, dueDate: string | null, priority: Priority, tags: string[]) => void;
 }
 
 // Renders the formatted due date plus the right status badge, or nothing
@@ -91,6 +92,7 @@ function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
   const [draft, setDraft] = useState(task.text);
   const [dueDate, setDueDate] = useState<string | null>(task.dueDate);
   const [priority, setPriority] = useState<Priority>(task.priority);
+  const [tags, setTags] = useState<string[]>(task.tags);
 
   const created = formatDueDate(task.createdAt);
   const status = getDueStatus(task.dueDate, now);
@@ -105,7 +107,7 @@ function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
   function handleSave() {
     const trimmed = draft.trim();
     if (!trimmed) return;
-    onEdit(task.id, trimmed, dueDate, priority);
+    onEdit(task.id, trimmed, dueDate, priority, tags);
     setIsEditing(false);
   }
 
@@ -113,6 +115,7 @@ function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
     setDraft(task.text);
     setDueDate(task.dueDate);
     setPriority(task.priority);
+    setTags(task.tags);
     setIsEditing(false);
   }
 
@@ -142,6 +145,7 @@ function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
             <div className="sm:w-44">
               <PriorityPicker value={priority} onChange={setPriority} idPrefix={`edit-${task.id}`} />
             </div>
+            <TagPicker value={tags} onChange={setTags} idPrefix={`edit-${task.id}`} />
           </div>
           <div className="flex gap-2.5">
             <Button variant="primary" size="md" onClick={handleSave} className="flex-1">
@@ -191,6 +195,13 @@ function TodoItem({ task, now, onToggle, onDelete, onEdit }: TodoItemProps) {
             <PriorityBadge priority={task.priority} />
           </div>
           <DueDateDisplay dueDate={task.dueDate} now={now} done={task.done} />
+          {task.tags.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {task.tags.map((tag) => (
+                <TagBadge key={tag} tag={tag} />
+              ))}
+            </div>
+          )}
           {created && (
             <div className="mt-1 text-[11px] text-ink-400">
               Added {created.date} · {created.time}
