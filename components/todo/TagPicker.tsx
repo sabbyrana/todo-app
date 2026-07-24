@@ -91,7 +91,7 @@ export default function TagPicker({
           onPaste={handlePaste}
           placeholder={value.length === 0 ? placeholder : ""}
           aria-label="Tags"
-          className="h-full w-full min-w-[60px] border-0 bg-transparent text-[15px] text-ink placeholder:text-ink-300 outline-none"
+          className="h-full min-w-[120px] flex-1 border-0 bg-transparent text-[15px] text-ink placeholder:text-ink-300 outline-none"
         />
       </div>
     </div>
