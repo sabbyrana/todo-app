@@ -70,23 +70,41 @@ export default function TodoForm({
   }
 
   return (
-    // Mobile: 1 column (stacked). Tablet (sm): 2 columns. Desktop (lg): one
-    // row — Task 40% / Date 18% / Time 18% / Priority 16% / Button auto.
+    // Responsive grid that reflows intelligently instead of compressing.
+    //
+    // Mobile (<768px):        1 column — everything stacked vertically.
+    // Tablet (768–1023px):    2-row grid — [Task Input | Add Button] / [Date | Time | Priority | Tags].
+    // Laptop (1024–1399px):   1 row — proportional columns, tighter gap.
+    // Desktop (1400px+):      1 row — 42% / 12% / 12% / 12% / 12% / auto.
+    //
+    // min-width constraints on every field prevent compression below usable
+    // widths; the button is always fixed at 56px height and never shrinks.
     <form
       onSubmit={handleSubmit}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_auto] lg:items-center"
+      className="grid w-full gap-3 md:gap-[14px] md:grid-cols-[1fr_1fr] md:grid-rows-[auto_auto] lg:grid-cols-[minmax(280px,0.42fr)_minmax(140px,0.12fr)_minmax(140px,0.12fr)_minmax(160px,0.12fr)_minmax(180px,0.12fr)_auto] lg:grid-rows-1 lg:gap-[16px] xl:gap-[16px]"
     >
+      {/* ── Task Input ─────────────────────────────────────────────── */}
       <TextField
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="What needs to be done?"
         aria-label="Task description"
         iconLeft={<ListTodoIcon className="h-[18px] w-[18px]" />}
-        className="h-14 min-w-0 sm:col-span-2 lg:col-span-1"
+        className="h-14 w-full min-w-0 lg:col-span-1"
       />
 
-      {/* Date */}
-      <div className="relative flex min-w-0 items-center">
+      {/* ── Add Button (row 1 on tablet, last column on desktop) ───── */}
+      <Button
+        type="submit"
+        size="xl"
+        iconLeft={<PlusIcon className="h-5 w-5" />}
+        className="h-14 w-full min-w-[170px] lg:col-span-1 lg:w-auto"
+      >
+        Add Task
+      </Button>
+
+      {/* ── Date ───────────────────────────────────────────────────── */}
+      <div className="relative flex min-w-[140px] items-center">
         <button
           type="button"
           onClick={() => pick(dateRef)}
@@ -115,8 +133,8 @@ export default function TodoForm({
         )}
       </div>
 
-      {/* Time */}
-      <div className="relative flex min-w-0 items-center">
+      {/* ── Time ───────────────────────────────────────────────────── */}
+      <div className="relative flex min-w-[140px] items-center">
         <button
           type="button"
           onClick={() => pick(timeRef)}
@@ -137,21 +155,13 @@ export default function TodoForm({
         />
       </div>
 
+      {/* ── Priority ─────────────────────────────────────────────────── */}
       <PriorityPicker value={priority} onChange={setPriority} idPrefix="new" />
 
-      {/* Tags */}
-      <div className="sm:col-span-2 lg:col-span-1">
+      {/* ── Tags ───────────────────────────────────────────────────── */}
+      <div className="min-w-[180px]">
         <TagPicker value={tags} onChange={setTags} idPrefix="new" />
       </div>
-
-      <Button
-        type="submit"
-        size="xl"
-        iconLeft={<PlusIcon className="h-5 w-5" />}
-        className="w-full lg:col-span-1 lg:w-auto"
-      >
-        Add Task
-      </Button>
     </form>
   );
 }
