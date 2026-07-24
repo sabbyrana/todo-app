@@ -70,96 +70,105 @@ export default function TodoForm({
   }
 
   return (
-    // Responsive grid that reflows intelligently instead of compressing.
+    // Two-row responsive grid — no compression, no overlap.
     //
-    // Mobile (<768px):        1 column — everything stacked vertically.
-    // Tablet (768–1023px):    2-row grid — [Task Input | Add Button] / [Date | Time | Priority | Tags].
-    // Laptop (1024–1399px):   1 row — proportional columns, tighter gap.
-    // Desktop (1400px+):      1 row — 42% / 12% / 12% / 12% / 12% / auto.
+    // Desktop (1200px+):
+    //   Row 1: [Task Input (1fr) | Add Button (180px)]
+    //   Row 2: [Date | Time | Priority | Tags]  — 4 equal columns, 16px gap
     //
-    // min-width constraints on every field prevent compression below usable
-    // widths; the button is always fixed at 56px height and never shrinks.
+    // Tablet (768–1199px):
+    //   Row 1: [Task Input | Add Button]
+    //   Row 2: [Date | Time]
+    //   Row 3: [Priority | Tags]
+    //
+    // Mobile (<768px):
+    //   All stacked vertically, full-width, 12px gap
+    //
+    // All controls are 56px (h-14) tall. The button is fixed at 180px wide
+    // and never shrinks.
     <form
       onSubmit={handleSubmit}
-      className="grid w-full gap-3 md:gap-[14px] md:grid-cols-[1fr_1fr] md:grid-rows-[auto_auto] lg:grid-cols-[minmax(280px,0.42fr)_minmax(140px,0.12fr)_minmax(140px,0.12fr)_minmax(160px,0.12fr)_minmax(180px,0.12fr)_auto] lg:grid-rows-1 lg:gap-[16px] xl:gap-[16px]"
+      className="grid w-full gap-3 md:gap-[12px] lg:gap-[16px]"
     >
-      {/* ── Task Input ─────────────────────────────────────────────── */}
-      <TextField
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="What needs to be done?"
-        aria-label="Task description"
-        iconLeft={<ListTodoIcon className="h-[18px] w-[18px]" />}
-        className="h-14 w-full min-w-0 lg:col-span-1"
-      />
-
-      {/* ── Add Button (row 1 on tablet, last column on desktop) ───── */}
-      <Button
-        type="submit"
-        size="xl"
-        iconLeft={<PlusIcon className="h-5 w-5" />}
-        className="h-14 w-full min-w-[170px] lg:col-span-1 lg:w-auto"
-      >
-        Add Task
-      </Button>
-
-      {/* ── Date ───────────────────────────────────────────────────── */}
-      <div className="relative flex min-w-[140px] items-center">
-        <button
-          type="button"
-          onClick={() => pick(dateRef)}
-          aria-label="Pick due date"
-          className="absolute left-3.5 flex text-ink-300 transition hover:text-ink-500"
-        >
-          <CalendarIcon className="h-[18px] w-[18px]" />
-        </button>
-        <input
-          ref={dateRef}
-          type="date"
-          value={date}
-          onChange={(e) => handleDate(e.target.value)}
-          aria-label="Due date"
-          className={dtField}
+      {/* ── Row 1: Task Input + Add Button ───────────────────────────── */}
+      <div className="grid grid-cols-[1fr_180px] gap-3 md:grid-cols-[1fr_160px] md:gap-[12px] lg:gap-[16px]">
+        <TextField
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="What needs to be done?"
+          aria-label="Task description"
+          iconLeft={<ListTodoIcon className="h-[18px] w-[18px]" />}
+          className="h-14 w-full"
         />
-        {date && (
+
+        <Button
+          type="submit"
+          size="xl"
+          iconLeft={<PlusIcon className="h-5 w-5" />}
+          className="h-14 w-full min-w-[170px] lg:min-w-[180px]"
+        >
+          Add Task
+        </Button>
+      </div>
+
+      {/* ── Row 2: Date / Time / Priority / Tags ─────────────────────── */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-[12px] lg:grid-cols-4 lg:gap-[16px]">
+        {/* Date */}
+        <div className="relative flex h-14 items-center">
           <button
             type="button"
-            onClick={() => handleDate("")}
-            aria-label="Clear due date"
-            className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-ink-300 transition hover:bg-muted hover:text-ink-600"
+            onClick={() => pick(dateRef)}
+            aria-label="Pick due date"
+            className="absolute left-3.5 flex text-ink-300 transition hover:text-ink-500"
           >
-            <XIcon className="h-4 w-4" />
+            <CalendarIcon className="h-[18px] w-[18px]" />
           </button>
-        )}
-      </div>
+          <input
+            ref={dateRef}
+            type="date"
+            value={date}
+            onChange={(e) => handleDate(e.target.value)}
+            aria-label="Due date"
+            className={dtField}
+          />
+          {date && (
+            <button
+              type="button"
+              onClick={() => handleDate("")}
+              aria-label="Clear due date"
+              className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-ink-300 transition hover:bg-muted hover:text-ink-600"
+            >
+              <XIcon className="h-4 w-4" />
+            </button>
+          )}
+        </div>
 
-      {/* ── Time ───────────────────────────────────────────────────── */}
-      <div className="relative flex min-w-[140px] items-center">
-        <button
-          type="button"
-          onClick={() => pick(timeRef)}
-          disabled={!date}
-          aria-label="Pick due time"
-          className="absolute left-3.5 flex text-ink-300 transition hover:text-ink-500 disabled:opacity-40"
-        >
-          <ClockIcon className="h-[18px] w-[18px]" />
-        </button>
-        <input
-          ref={timeRef}
-          type="time"
-          value={time}
-          disabled={!date}
-          onChange={(e) => handleTime(e.target.value)}
-          aria-label="Due time"
-          className={`${dtField} disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-300`}
-        />
-      </div>
+        {/* Time */}
+        <div className="relative flex h-14 items-center">
+          <button
+            type="button"
+            onClick={() => pick(timeRef)}
+            disabled={!date}
+            aria-label="Pick due time"
+            className="absolute left-3.5 flex text-ink-300 transition hover:text-ink-500 disabled:opacity-40"
+          >
+            <ClockIcon className="h-[18px] w-[18px]" />
+          </button>
+          <input
+            ref={timeRef}
+            type="time"
+            value={time}
+            disabled={!date}
+            onChange={(e) => handleTime(e.target.value)}
+            aria-label="Due time"
+            className={`${dtField} disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-300`}
+          />
+        </div>
 
-      {/* ── Priority ─────────────────────────────────────────────────── */}
-      <PriorityPicker value={priority} onChange={setPriority} idPrefix="new" />
+        {/* Priority */}
+        <PriorityPicker value={priority} onChange={setPriority} idPrefix="new" />
 
-      {/* ── Tags ───────────────────────────────────────────────────── */}
-      <div className="min-w-[180px]">
+        {/* Tags */}
         <TagPicker value={tags} onChange={setTags} idPrefix="new" />
       </div>
     </form>

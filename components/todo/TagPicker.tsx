@@ -60,7 +60,7 @@ export default function TagPicker({
   }
 
   return (
-    <div className="relative flex h-14 min-w-[180px] w-full items-center">
+    <div className="relative flex h-14 w-full items-center">
       <TagIcon className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-ink-300" />
       <div
         className="flex h-full w-full flex-wrap items-center gap-1.5 rounded-field border border-line bg-surface pl-11 pr-10 text-[15px] text-ink outline-none transition duration-200 hover:border-ink-300 focus-within:border-focus focus-within:shadow-glow"

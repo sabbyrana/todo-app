@@ -25,7 +25,7 @@ export default function PriorityPicker({
 }: PriorityPickerProps) {
   const ref = useRef<HTMLSelectElement>(null);
   return (
-    <div className="relative flex h-14 min-w-[160px] w-full items-center">
+    <div className="relative flex h-14 w-full items-center">
       <FlagIcon className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-ink-300" />
       <select
         ref={ref}
